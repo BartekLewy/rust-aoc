@@ -6,15 +6,15 @@ fn main() {
     println!("Read file with numbers");
 
     let contents = fs::read_to_string("./inputs/001.txt");
-    let mut map = HashMap::<i32, i32>::new();
+    let mut frequencies = HashMap::<i32, i32>::new();
 
     for x in contents.unwrap().lines() {
-        map.entry(x.parse::<i32>().unwrap())
+        frequencies.entry(x.parse::<i32>().unwrap())
             .and_modify(|e| *e += 1)
             .or_insert(1);
     }
 
-    let mut vector = map.into_iter().collect::<Vec<(i32, i32)>>();
+    let mut vector = frequencies.into_iter().collect::<Vec<(i32, i32)>>();
     vector.sort_by(|(_, a), (_, b)| b.cmp(a));
     let result = vector
         .iter()
