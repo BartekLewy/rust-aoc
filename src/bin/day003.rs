@@ -11,22 +11,14 @@ fn main() {
     let mut total_squares = 0usize;
 
     for x in 0..height {
-        for y in 0..width {
-            if grid[x][y] == '#' {
-                for next_y in (y + 1)..width {
-                    if grid[x][next_y] == '#' {
-                        let distance = next_y - y;
-                        let next_x = x + distance;
-
-                        if next_x >= height {
-                            break;
-                        }
-                        if (grid[next_x][y] == '#') && (grid[next_x][next_y] == '#') {
-                            total_squares += 1;
-                        }
-                    }
-                }
-            }
+        for y in (0..width).filter(|&y| grid[x][y] == '#') {
+            total_squares += ((y + 1)..width)
+                .filter(|&next_y| grid[x][next_y] == '#')
+                .map(|next_y| (next_y, x + next_y - y))
+                .take_while(|&(_, next_x)| next_x < height)
+                .filter(|&(_, next_x)| grid[next_x][y] == '#')
+                .filter(|&(next_y, next_x)| grid[next_x][next_y] == '#')
+                .count();
         }
     }
 
