@@ -11,19 +11,19 @@ fn main() {
         frequencies[position] += 1;
     }
 
-    let mut current_position = position('r');
-    let mut total_distance = 0usize;
+    let order = [0, 5, 4, 3, 2, 1];
+    let initial_state = (0usize, position('r'));
+    let (total_distance, _) = order
+        .into_iter()
+        .filter(|&index| frequencies[index] > 0)
+        .fold(initial_state, |(total_distance, current_position), next_position| {
+            let count = frequencies[next_position];
 
-    while let Some((next_position, _)) = frequencies
-        .iter()
-        .enumerate()
-        .filter(|&(_, &value)| value > 0)
-        .max_by_key(|&(index, _)| distance(current_position, index))
-    {
-        total_distance += distance(current_position, next_position);
-        current_position = next_position;
-        frequencies[next_position] -= 1;
-    }
+            (
+                total_distance + distance(current_position, next_position) + (count - 1) * 6,
+                next_position,
+            )
+        });
 
     println!("{:?}", total_distance);
 }
