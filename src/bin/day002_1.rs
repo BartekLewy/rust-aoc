@@ -16,14 +16,17 @@ fn main() {
     let (total_distance, _) = order
         .into_iter()
         .filter(|&index| frequencies[index] > 0)
-        .fold(initial_state, |(total_distance, current_position), next_position| {
-            let count = frequencies[next_position];
-
-            (
-                total_distance + distance(current_position, next_position) + (count - 1) * 6,
-                next_position,
-            )
-        });
+        .fold(
+            initial_state,
+            |(total_distance, current_position), next_position| {
+                (
+                    total_distance
+                        + distance(current_position, next_position)
+                        + (frequencies[next_position] - 1) * 6,
+                    next_position,
+                )
+            },
+        );
 
     println!("{:?}", total_distance);
 }
