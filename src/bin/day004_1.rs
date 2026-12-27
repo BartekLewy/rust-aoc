@@ -13,22 +13,15 @@ fn calculate_cost(line: &str) -> usize {
     for cost in 1..=line.len() {
         let mut pattern = vec![None; cost];
         let is_valid = line
-            .chars()
+            .bytes()
             .enumerate()
-            .filter(|(_, color)| *color != '?')
-            .all(|(index, color)| {
-                let position = index % cost;
-
-                if pattern[position].is_none() {
-                    pattern[position] = Some(color);
-                }
-
-                pattern[position] == Some(color)
-            });
+            .filter(|(_, color)| *color != b'?')
+            .all(|(index, color)| *pattern[index % cost].get_or_insert(color) == color);
 
         if is_valid {
             return cost;
         }
     }
-    0usize
+
+    line.len()
 }
