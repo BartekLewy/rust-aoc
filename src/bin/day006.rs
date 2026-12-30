@@ -21,8 +21,8 @@ fn main() {
         .map(|(&id, _)| id)
         .collect::<Vec<_>>();
 
-    let mut queue: VecDeque<usize> = VecDeque::from(corners.clone());
-    let mut visited: HashSet<usize> = HashSet::from_iter(corners);
+    let mut queue: VecDeque<usize> = VecDeque::from(corners);
+    let mut visited: HashSet<usize> = queue.iter().copied().collect();
     let mut center = 0;
 
     while let Some(id) = queue.pop_front() {
