@@ -1,51 +1,69 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::error::Error;
 use std::fs;
+use std::str::FromStr;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let inputs = fs::read_to_string("inputs/006.txt")?;
 
-    let mut graph: HashMap<usize, HashSet<usize>> = HashMap::new();
+    let graph = inputs.parse::<Graph>()?;
 
-    for line in inputs.lines() {
-        for (x, y) in extract_points(line)? {
-            graph.entry(x).or_default().insert(y);
-            graph.entry(y).or_default().insert(x);
-        }
-    }
-
-    let corners = graph
-        .iter()
-        .filter(|(_, neighbours)| neighbours.len() == 2)
-        .map(|(&id, _)| id)
-        .collect::<Vec<_>>();
-
-    let mut queue: VecDeque<usize> = VecDeque::from(corners);
-    let mut visited: HashSet<usize> = queue.iter().copied().collect();
-    let mut center = None;
-
-    while let Some(id) = queue.pop_front() {
-        center = Some(id);
-        for &neighbour in &graph[&id] {
-            if visited.insert(neighbour) {
-                queue.push_back(neighbour);
-            }
-        }
-    }
-
-    println!("Part 1: {}", center.ok_or("None")?);
+    println!("Part 1: {}", graph.find_center().ok_or("None")?);
 
     Ok(())
 }
 
-fn extract_points(line: &str) -> Result<Vec<(usize, usize)>, Box<dyn Error>> {
-    let (x, y) = line.split_once("-").ok_or("Missing '-' separator")?;
-    let from = x.parse::<usize>()?;
+#[derive(Default)]
+struct Graph {
+    nodes: HashMap<usize, HashSet<usize>>,
+}
 
-    y.split(',')
-        .map(|value| {
-            let to = value.parse::<usize>()?;
-            Ok((from, to))
-        })
-        .collect()
+impl Graph {
+    fn connect(&mut self, from: usize, to: usize) {
+        self.nodes.entry(from).or_default().insert(to);
+        self.nodes.entry(to).or_default().insert(from);
+    }
+
+    fn corners(&self) -> impl Iterator<Item = usize> {
+        self.nodes
+            .iter()
+            .filter(|(_, neighbours)| neighbours.len() == 2)
+            .map(|(&id, _)| id)
+    }
+
+    fn find_center(&self) -> Option<usize> {
+        let mut queue: VecDeque<usize> = self.corners().collect();
+        let mut visited: HashSet<usize> = queue.iter().copied().collect();
+        let mut center = None;
+
+        while let Some(id) = queue.pop_front() {
+            center = Some(id);
+            for &neighbour in &self.nodes[&id] {
+                if visited.insert(neighbour) {
+                    queue.push_back(neighbour);
+                }
+            }
+        }
+
+        center
+    }
+}
+
+impl FromStr for Graph {
+    type Err = Box<dyn Error>;
+
+    fn from_str(input: &str) -> Result<Self, Self::Err> {
+        let mut graph = Self::default();
+
+        for line in input.lines() {
+            let (x, y) = line.split_once("-").ok_or("Missing '-' separator")?;
+            let from = x.parse()?;
+
+            for value in y.split(',') {
+                graph.connect(from, value.parse()?);
+            }
+        }
+
+        Ok(graph)
+    }
 }
