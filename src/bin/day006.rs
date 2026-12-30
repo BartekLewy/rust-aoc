@@ -39,9 +39,9 @@ fn main() {
 
 fn extract_points(line: &str) -> Vec<(usize, usize)> {
     let mut points: Vec<(usize, usize)> = Vec::new();
-    let parsed_line = line.split("-").collect::<Vec<&str>>();
-    let from = parsed_line[0].parse::<usize>().unwrap();
-    let to = parsed_line[1]
+    let (x, y) = line.split_once("-").unwrap();
+    let from = x.parse::<usize>().unwrap();
+    let to = y
         .split(',')
         .collect::<Vec<&str>>()
         .iter()
